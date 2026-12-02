@@ -72,6 +72,7 @@ __webpack_require__.d(__webpack_exports__, {
 /* import */ var _nestjs_common__rspack_import_0 = __webpack_require__("@nestjs/common");
 /* import */ var _nestar_batch_controller__rspack_import_1 = __webpack_require__("./apps/nestar-batch/src/nestar-batch.controller.ts");
 /* import */ var _nestar_batch_service__rspack_import_2 = __webpack_require__("./apps/nestar-batch/src/nestar-batch.service.ts");
+/* import */ var _nestjs_config__rspack_import_3 = __webpack_require__("@nestjs/config");
 function _ts_decorate(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
@@ -88,11 +89,14 @@ function _ts_decorate(decorators, target, key, desc) {
 
 
 
+
 class NestarBatchModule {
 }
 NestarBatchModule = _ts_decorate([
     (0,_nestjs_common__rspack_import_0.Module)({
-        imports: [],
+        imports: [
+            _nestjs_config__rspack_import_3.ConfigModule.forRoot()
+        ],
         controllers: [
             _nestar_batch_controller__rspack_import_1.NestarBatchController
         ],
@@ -137,6 +141,10 @@ NestarBatchService = _ts_decorate([
 },
 "@nestjs/common"(module) {
 module.exports = require("@nestjs/common");
+
+},
+"@nestjs/config"(module) {
+module.exports = require("@nestjs/config");
 
 },
 "@nestjs/core"(module) {
@@ -203,7 +211,7 @@ __webpack_require__.r(__webpack_exports__);
 
 async function bootstrap() {
     const app = await _nestjs_core__rspack_import_0.NestFactory.create(_nestar_batch_module__rspack_import_1.NestarBatchModule);
-    await app.listen(process.env.PORT ?? 3000);
+    await app.listen(process.env.PORT_BATCH ?? 3000);
 }
 void bootstrap();
 

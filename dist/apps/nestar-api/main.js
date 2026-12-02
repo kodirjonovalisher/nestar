@@ -72,6 +72,7 @@ __webpack_require__.d(__webpack_exports__, {
 /* import */ var _nestjs_common__rspack_import_0 = __webpack_require__("@nestjs/common");
 /* import */ var _app_controller__rspack_import_1 = __webpack_require__("./apps/nestar-api/src/app.controller.ts");
 /* import */ var _app_service__rspack_import_2 = __webpack_require__("./apps/nestar-api/src/app.service.ts");
+/* import */ var _nestjs_config__rspack_import_3 = __webpack_require__("@nestjs/config");
 function _ts_decorate(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") {
@@ -88,11 +89,14 @@ function _ts_decorate(decorators, target, key, desc) {
 
 
 
+
 class AppModule {
 }
 AppModule = _ts_decorate([
     (0,_nestjs_common__rspack_import_0.Module)({
-        imports: [],
+        imports: [
+            _nestjs_config__rspack_import_3.ConfigModule.forRoot()
+        ],
         controllers: [
             _app_controller__rspack_import_1.AppController
         ],
@@ -137,6 +141,10 @@ AppService = _ts_decorate([
 },
 "@nestjs/common"(module) {
 module.exports = require("@nestjs/common");
+
+},
+"@nestjs/config"(module) {
+module.exports = require("@nestjs/config");
 
 },
 "@nestjs/core"(module) {
@@ -203,7 +211,7 @@ __webpack_require__.r(__webpack_exports__);
 
 async function bootstrap() {
     const app = await _nestjs_core__rspack_import_0.NestFactory.create(_app_module__rspack_import_1.AppModule);
-    await app.listen(process.env.PORT ?? 3000);
+    await app.listen(process.env.PORT_API ?? 3000);
 }
 void bootstrap();
 
