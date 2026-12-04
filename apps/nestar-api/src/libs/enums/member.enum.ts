@@ -12,14 +12,13 @@ registerEnumType(MemberType, {
 
 export enum MemberStatus {
     ACTIVE = "ACTIVE",
-    BLOCKE = "BLOCKE ",
+    BLOCK = "BLOCK",
     DELETE = "DELETE",
 }
 
 registerEnumType(MemberStatus, {
     name: 'MemberStatus',
 });
-
 
 export enum MemberAuthType {
     PHONE = "PHONE",
