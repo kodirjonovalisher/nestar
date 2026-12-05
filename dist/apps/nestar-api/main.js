@@ -353,12 +353,130 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.MemberModule = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+const member_resolver_1 = __webpack_require__(/*! ./member.resolver */ "./apps/nestar-api/src/components/member/member.resolver.ts");
+const member_service_1 = __webpack_require__(/*! ./member.service */ "./apps/nestar-api/src/components/member/member.service.ts");
 let MemberModule = class MemberModule {
 };
 exports.MemberModule = MemberModule;
 exports.MemberModule = MemberModule = __decorate([
-    (0, common_1.Module)({})
+    (0, common_1.Module)({
+        providers: [member_resolver_1.MemberResolver, member_service_1.MemberService]
+    })
 ], MemberModule);
+
+
+/***/ }),
+
+/***/ "./apps/nestar-api/src/components/member/member.resolver.ts":
+/*!******************************************************************!*\
+  !*** ./apps/nestar-api/src/components/member/member.resolver.ts ***!
+  \******************************************************************/
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var _a, _b, _c, _d, _e;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.MemberResolver = void 0;
+const graphql_1 = __webpack_require__(/*! @nestjs/graphql */ "@nestjs/graphql");
+const member_service_1 = __webpack_require__(/*! ./member.service */ "./apps/nestar-api/src/components/member/member.service.ts");
+let MemberResolver = class MemberResolver {
+    memberService;
+    constructor(memberService) {
+        this.memberService = memberService;
+    }
+    async signup() {
+        console.log('Mutation: signup');
+        return this.memberService.signup();
+    }
+    async login() {
+        console.log('Mutation: login');
+        return this.memberService.login();
+    }
+    async updateMember() {
+        console.log('Mutation: updateMember');
+        return this.memberService.updateMember();
+    }
+    async getMember() {
+        console.log('Query: getMember');
+        return this.memberService.getMember();
+    }
+};
+exports.MemberResolver = MemberResolver;
+__decorate([
+    (0, graphql_1.Mutation)(() => String),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", typeof (_b = typeof Promise !== "undefined" && Promise) === "function" ? _b : Object)
+], MemberResolver.prototype, "signup", null);
+__decorate([
+    (0, graphql_1.Mutation)(() => String),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", typeof (_c = typeof Promise !== "undefined" && Promise) === "function" ? _c : Object)
+], MemberResolver.prototype, "login", null);
+__decorate([
+    (0, graphql_1.Mutation)(() => String),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", typeof (_d = typeof Promise !== "undefined" && Promise) === "function" ? _d : Object)
+], MemberResolver.prototype, "updateMember", null);
+__decorate([
+    (0, graphql_1.Query)(() => String),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", typeof (_e = typeof Promise !== "undefined" && Promise) === "function" ? _e : Object)
+], MemberResolver.prototype, "getMember", null);
+exports.MemberResolver = MemberResolver = __decorate([
+    (0, graphql_1.Resolver)(),
+    __metadata("design:paramtypes", [typeof (_a = typeof member_service_1.MemberService !== "undefined" && member_service_1.MemberService) === "function" ? _a : Object])
+], MemberResolver);
+
+
+/***/ }),
+
+/***/ "./apps/nestar-api/src/components/member/member.service.ts":
+/*!*****************************************************************!*\
+  !*** ./apps/nestar-api/src/components/member/member.service.ts ***!
+  \*****************************************************************/
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.MemberService = void 0;
+const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+let MemberService = class MemberService {
+    async signup() {
+        return 'signup executed!';
+    }
+    async login() {
+        return 'login executed!';
+    }
+    async updateMember() {
+        return 'updateMember executed!';
+    }
+    async getMember() {
+        return 'getMember executed!';
+    }
+};
+exports.MemberService = MemberService;
+exports.MemberService = MemberService = __decorate([
+    (0, common_1.Injectable)()
+], MemberService);
 
 
 /***/ }),
