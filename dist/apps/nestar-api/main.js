@@ -389,22 +389,29 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var _a, _b, _c, _d, _e;
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var _a, _b, _c, _d, _e, _f, _g;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.MemberResolver = void 0;
 const graphql_1 = __webpack_require__(/*! @nestjs/graphql */ "@nestjs/graphql");
 const member_service_1 = __webpack_require__(/*! ./member.service */ "./apps/nestar-api/src/components/member/member.service.ts");
+const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+const member_input_1 = __webpack_require__(/*! ../../libs/dto/member/member.input */ "./apps/nestar-api/src/libs/dto/member/member.input.ts");
 let MemberResolver = class MemberResolver {
     memberService;
     constructor(memberService) {
         this.memberService = memberService;
     }
-    async signup() {
+    async signup(input) {
         console.log('Mutation: signup');
+        console.log('Input:', input);
         return this.memberService.signup();
     }
-    async login() {
+    async login(input) {
         console.log('Mutation: login');
+        console.log('Input:', input);
         return this.memberService.login();
     }
     async updateMember() {
@@ -419,27 +426,31 @@ let MemberResolver = class MemberResolver {
 exports.MemberResolver = MemberResolver;
 __decorate([
     (0, graphql_1.Mutation)(() => String),
+    (0, common_1.UsePipes)(common_1.ValidationPipe),
+    __param(0, (0, graphql_1.Args)("input")),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", typeof (_b = typeof Promise !== "undefined" && Promise) === "function" ? _b : Object)
+    __metadata("design:paramtypes", [typeof (_b = typeof member_input_1.MemberInput !== "undefined" && member_input_1.MemberInput) === "function" ? _b : Object]),
+    __metadata("design:returntype", typeof (_c = typeof Promise !== "undefined" && Promise) === "function" ? _c : Object)
 ], MemberResolver.prototype, "signup", null);
 __decorate([
     (0, graphql_1.Mutation)(() => String),
+    (0, common_1.UsePipes)(common_1.ValidationPipe),
+    __param(0, (0, graphql_1.Args)("input")),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", typeof (_c = typeof Promise !== "undefined" && Promise) === "function" ? _c : Object)
+    __metadata("design:paramtypes", [typeof (_d = typeof member_input_1.LoginInput !== "undefined" && member_input_1.LoginInput) === "function" ? _d : Object]),
+    __metadata("design:returntype", typeof (_e = typeof Promise !== "undefined" && Promise) === "function" ? _e : Object)
 ], MemberResolver.prototype, "login", null);
 __decorate([
     (0, graphql_1.Mutation)(() => String),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
-    __metadata("design:returntype", typeof (_d = typeof Promise !== "undefined" && Promise) === "function" ? _d : Object)
+    __metadata("design:returntype", typeof (_f = typeof Promise !== "undefined" && Promise) === "function" ? _f : Object)
 ], MemberResolver.prototype, "updateMember", null);
 __decorate([
     (0, graphql_1.Query)(() => String),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
-    __metadata("design:returntype", typeof (_e = typeof Promise !== "undefined" && Promise) === "function" ? _e : Object)
+    __metadata("design:returntype", typeof (_g = typeof Promise !== "undefined" && Promise) === "function" ? _g : Object)
 ], MemberResolver.prototype, "getMember", null);
 exports.MemberResolver = MemberResolver = __decorate([
     (0, graphql_1.Resolver)(),
@@ -606,6 +617,90 @@ exports.DatabaseModule = DatabaseModule = __decorate([
     __param(0, (0, mongoose_1.InjectConnection)()),
     __metadata("design:paramtypes", [typeof (_a = typeof mongoose_2.Connection !== "undefined" && mongoose_2.Connection) === "function" ? _a : Object])
 ], DatabaseModule);
+
+
+/***/ }),
+
+/***/ "./apps/nestar-api/src/libs/dto/member/member.input.ts":
+/*!*************************************************************!*\
+  !*** ./apps/nestar-api/src/libs/dto/member/member.input.ts ***!
+  \*************************************************************/
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var _a, _b;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.LoginInput = exports.MemberInput = void 0;
+const graphql_1 = __webpack_require__(/*! @nestjs/graphql */ "@nestjs/graphql");
+const class_validator_1 = __webpack_require__(/*! class-validator */ "class-validator");
+const member_enum_1 = __webpack_require__(/*! ../../enums/member.enum */ "./apps/nestar-api/src/libs/enums/member.enum.ts");
+let MemberInput = class MemberInput {
+    memberNick;
+    memberPassword;
+    memberPhone;
+    memberType;
+    memberAuthType;
+};
+exports.MemberInput = MemberInput;
+__decorate([
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.Length)(3, 13),
+    (0, graphql_1.Field)(() => String),
+    __metadata("design:type", String)
+], MemberInput.prototype, "memberNick", void 0);
+__decorate([
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.Length)(3, 10),
+    (0, graphql_1.Field)(() => String),
+    __metadata("design:type", String)
+], MemberInput.prototype, "memberPassword", void 0);
+__decorate([
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, graphql_1.Field)(() => String),
+    __metadata("design:type", String)
+], MemberInput.prototype, "memberPhone", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, graphql_1.Field)(() => member_enum_1.MemberType, { nullable: true }),
+    __metadata("design:type", typeof (_a = typeof member_enum_1.MemberType !== "undefined" && member_enum_1.MemberType) === "function" ? _a : Object)
+], MemberInput.prototype, "memberType", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, graphql_1.Field)(() => member_enum_1.MemberAuthType, { nullable: true }),
+    __metadata("design:type", typeof (_b = typeof member_enum_1.MemberAuthType !== "undefined" && member_enum_1.MemberAuthType) === "function" ? _b : Object)
+], MemberInput.prototype, "memberAuthType", void 0);
+exports.MemberInput = MemberInput = __decorate([
+    (0, graphql_1.InputType)()
+], MemberInput);
+let LoginInput = class LoginInput {
+    memberNick;
+    memberPassword;
+};
+exports.LoginInput = LoginInput;
+__decorate([
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.Length)(3, 13),
+    (0, graphql_1.Field)(() => String),
+    __metadata("design:type", String)
+], LoginInput.prototype, "memberNick", void 0);
+__decorate([
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.Length)(3, 10),
+    (0, graphql_1.Field)(() => String),
+    __metadata("design:type", String)
+], LoginInput.prototype, "memberPassword", void 0);
+exports.LoginInput = LoginInput = __decorate([
+    (0, graphql_1.InputType)()
+], LoginInput);
 
 
 /***/ }),
@@ -815,6 +910,16 @@ module.exports = require("@nestjs/graphql");
 /***/ ((module) => {
 
 module.exports = require("@nestjs/mongoose");
+
+/***/ }),
+
+/***/ "class-validator":
+/*!**********************************!*\
+  !*** external "class-validator" ***!
+  \**********************************/
+/***/ ((module) => {
+
+module.exports = require("class-validator");
 
 /***/ }),
 
