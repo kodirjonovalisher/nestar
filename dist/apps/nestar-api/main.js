@@ -399,20 +399,32 @@ const graphql_1 = __webpack_require__(/*! @nestjs/graphql */ "@nestjs/graphql");
 const member_service_1 = __webpack_require__(/*! ./member.service */ "./apps/nestar-api/src/components/member/member.service.ts");
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
 const member_input_1 = __webpack_require__(/*! ../../libs/dto/member/member.input */ "./apps/nestar-api/src/libs/dto/member/member.input.ts");
+const member_1 = __webpack_require__(/*! ../../libs/dto/member/member */ "./apps/nestar-api/src/libs/dto/member/member.ts");
 let MemberResolver = class MemberResolver {
     memberService;
     constructor(memberService) {
         this.memberService = memberService;
     }
     async signup(input) {
-        console.log('Mutation: signup');
-        console.log('Input:', input);
-        return this.memberService.signup();
+        try {
+            console.log('Mutation: signup');
+            console.log('Input:', input);
+            return this.memberService.signup(input);
+        }
+        catch (err) {
+            console.log('Error in signup:', err);
+            throw new common_1.InternalServerErrorException(err);
+        }
     }
     async login(input) {
-        console.log('Mutation: login');
-        console.log('Input:', input);
-        return this.memberService.login();
+        try {
+            console.log('Mutation: login');
+            return this.memberService.login();
+        }
+        catch (err) {
+            console.log('Error in login:', err);
+            throw new common_1.InternalServerErrorException(err);
+        }
     }
     async updateMember() {
         console.log('Mutation: updateMember');
@@ -425,7 +437,7 @@ let MemberResolver = class MemberResolver {
 };
 exports.MemberResolver = MemberResolver;
 __decorate([
-    (0, graphql_1.Mutation)(() => String),
+    (0, graphql_1.Mutation)(() => member_1.Member),
     (0, common_1.UsePipes)(common_1.ValidationPipe),
     __param(0, (0, graphql_1.Args)("input")),
     __metadata("design:type", Function),
@@ -490,8 +502,15 @@ let MemberService = class MemberService {
     constructor(memberModel) {
         this.memberModel = memberModel;
     }
-    async signup() {
-        return 'signup executed!';
+    async signup(input) {
+        try {
+            const result = await this.memberModel.create(input);
+            return result;
+        }
+        catch (err) {
+            console.log('Error , service.model:', err);
+            throw new common_1.BadRequestException(err);
+        }
     }
     async login() {
         return 'login executed!';
@@ -701,6 +720,158 @@ __decorate([
 exports.LoginInput = LoginInput = __decorate([
     (0, graphql_1.InputType)()
 ], LoginInput);
+
+
+/***/ }),
+
+/***/ "./apps/nestar-api/src/libs/dto/member/member.ts":
+/*!*******************************************************!*\
+  !*** ./apps/nestar-api/src/libs/dto/member/member.ts ***!
+  \*******************************************************/
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var _a, _b, _c, _d, _e, _f;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.Member = void 0;
+const graphql_1 = __webpack_require__(/*! @nestjs/graphql */ "@nestjs/graphql");
+const member_enum_1 = __webpack_require__(/*! ../../enums/member.enum */ "./apps/nestar-api/src/libs/enums/member.enum.ts");
+let Member = class Member {
+    _id;
+    memberType;
+    memberStatus;
+    memberAuthType;
+    memberPhone;
+    memberNick;
+    memberPassword;
+    memberFullName;
+    memberImage;
+    memberAddress;
+    memberDesc;
+    memberProperties;
+    memberArticles;
+    memberFollowers;
+    memberFollowing;
+    memberPoints;
+    memberLikes;
+    memberViews;
+    memberComments;
+    memberRank;
+    memberWarnings;
+    memberBlocks;
+    deletedAt;
+    createdAt;
+    updatedAt;
+};
+exports.Member = Member;
+__decorate([
+    (0, graphql_1.Field)(() => String),
+    __metadata("design:type", Object)
+], Member.prototype, "_id", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => member_enum_1.MemberType),
+    __metadata("design:type", typeof (_a = typeof member_enum_1.MemberType !== "undefined" && member_enum_1.MemberType) === "function" ? _a : Object)
+], Member.prototype, "memberType", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => member_enum_1.MemberStatus),
+    __metadata("design:type", typeof (_b = typeof member_enum_1.MemberStatus !== "undefined" && member_enum_1.MemberStatus) === "function" ? _b : Object)
+], Member.prototype, "memberStatus", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => member_enum_1.MemberAuthType),
+    __metadata("design:type", typeof (_c = typeof member_enum_1.MemberAuthType !== "undefined" && member_enum_1.MemberAuthType) === "function" ? _c : Object)
+], Member.prototype, "memberAuthType", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => String),
+    __metadata("design:type", String)
+], Member.prototype, "memberPhone", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => String),
+    __metadata("design:type", String)
+], Member.prototype, "memberNick", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => String, { nullable: true }),
+    __metadata("design:type", String)
+], Member.prototype, "memberFullName", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => String),
+    __metadata("design:type", String)
+], Member.prototype, "memberImage", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => String, { nullable: true }),
+    __metadata("design:type", String)
+], Member.prototype, "memberAddress", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => String, { nullable: true }),
+    __metadata("design:type", String)
+], Member.prototype, "memberDesc", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => graphql_1.Int),
+    __metadata("design:type", Number)
+], Member.prototype, "memberProperties", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => graphql_1.Int),
+    __metadata("design:type", Number)
+], Member.prototype, "memberArticles", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => graphql_1.Int),
+    __metadata("design:type", Number)
+], Member.prototype, "memberFollowers", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => graphql_1.Int),
+    __metadata("design:type", Number)
+], Member.prototype, "memberFollowing", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => graphql_1.Int),
+    __metadata("design:type", Number)
+], Member.prototype, "memberPoints", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => graphql_1.Int),
+    __metadata("design:type", Number)
+], Member.prototype, "memberLikes", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => graphql_1.Int),
+    __metadata("design:type", Number)
+], Member.prototype, "memberViews", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => graphql_1.Int),
+    __metadata("design:type", Number)
+], Member.prototype, "memberComments", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => graphql_1.Int),
+    __metadata("design:type", Number)
+], Member.prototype, "memberRank", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => graphql_1.Int),
+    __metadata("design:type", Number)
+], Member.prototype, "memberWarnings", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => graphql_1.Int),
+    __metadata("design:type", Number)
+], Member.prototype, "memberBlocks", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => Date, { nullable: true }),
+    __metadata("design:type", typeof (_d = typeof Date !== "undefined" && Date) === "function" ? _d : Object)
+], Member.prototype, "deletedAt", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => Date),
+    __metadata("design:type", typeof (_e = typeof Date !== "undefined" && Date) === "function" ? _e : Object)
+], Member.prototype, "createdAt", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => Date),
+    __metadata("design:type", typeof (_f = typeof Date !== "undefined" && Date) === "function" ? _f : Object)
+], Member.prototype, "updatedAt", void 0);
+exports.Member = Member = __decorate([
+    (0, graphql_1.ObjectType)()
+], Member);
 
 
 /***/ }),
