@@ -419,7 +419,7 @@ let MemberResolver = class MemberResolver {
     async login(input) {
         try {
             console.log('Mutation: login');
-            return this.memberService.login();
+            return this.memberService.login(input);
         }
         catch (err) {
             console.log('Error in login:', err);
@@ -445,7 +445,7 @@ __decorate([
     __metadata("design:returntype", typeof (_c = typeof Promise !== "undefined" && Promise) === "function" ? _c : Object)
 ], MemberResolver.prototype, "signup", null);
 __decorate([
-    (0, graphql_1.Mutation)(() => String),
+    (0, graphql_1.Mutation)(() => member_1.Member),
     (0, common_1.UsePipes)(common_1.ValidationPipe),
     __param(0, (0, graphql_1.Args)("input")),
     __metadata("design:type", Function),
@@ -497,6 +497,8 @@ exports.MemberService = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
 const mongoose_1 = __webpack_require__(/*! @nestjs/mongoose */ "@nestjs/mongoose");
 const mongoose_2 = __webpack_require__(/*! mongoose */ "mongoose");
+const member_enum_1 = __webpack_require__(/*! ../../libs/enums/member.enum */ "./apps/nestar-api/src/libs/enums/member.enum.ts");
+const common_enum_1 = __webpack_require__(/*! ../../libs/enums/common.enum */ "./apps/nestar-api/src/libs/enums/common.enum.ts");
 let MemberService = class MemberService {
     memberModel;
     constructor(memberModel) {
@@ -512,8 +514,24 @@ let MemberService = class MemberService {
             throw new common_1.BadRequestException(err);
         }
     }
-    async login() {
-        return 'login executed!';
+    async login(input) {
+        const { memberNick, memberPassword } = input;
+        const response = await this.memberModel
+            .findOne({ memberNick: memberNick })
+            .select('+memberPassword')
+            .exec();
+        if (!response || response.memberStatus === member_enum_1.MemberStatus.DELETE) {
+            throw new common_1.InternalServerErrorException(common_enum_1.Message.NO_MEMBER_NICK);
+        }
+        else if (response.memberStatus === member_enum_1.MemberStatus.BLOCK) {
+            throw new common_1.InternalServerErrorException(common_enum_1.Message.BLOCKED_USER);
+        }
+        console.log("respones:", response);
+        const isMatch = memberPassword === response.memberPassword;
+        if (!isMatch) {
+            throw new common_1.InternalServerErrorException(common_enum_1.Message.WRONG_PASSWORD);
+        }
+        return response;
     }
     async updateMember() {
         return 'updateMember  executed!';
@@ -872,6 +890,38 @@ __decorate([
 exports.Member = Member = __decorate([
     (0, graphql_1.ObjectType)()
 ], Member);
+
+
+/***/ }),
+
+/***/ "./apps/nestar-api/src/libs/enums/common.enum.ts":
+/*!*******************************************************!*\
+  !*** ./apps/nestar-api/src/libs/enums/common.enum.ts ***!
+  \*******************************************************/
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.Message = void 0;
+var Message;
+(function (Message) {
+    Message["SOMETHING_WENT_WRONG"] = "Something went wrong!";
+    Message["NO_DATA_FOUND"] = "No data found!";
+    Message["CREATE_FAILED"] = "Create failed!";
+    Message["UPDATE_FAILED"] = "Update failed!";
+    Message["REMOVE_FAILED"] = "Remove failed!";
+    Message["UPLOAD_FAILED"] = "Upload failed!";
+    Message["BAD_REQUEST"] = "Bad Request";
+    Message["NO_MEMBER_NICK"] = "No member with that member nick!";
+    Message["BLOCKED_USER"] = "You have been blocked!";
+    Message["WRONG_PASSWORD"] = "Wrong password, try again!";
+    Message["NOT_AUTHENTICATED"] = "You are not authenticated, please login first!";
+    Message["TOKEN_NOT_EXIST"] = "Bearer Token is not provided!";
+    Message["ONLY_SPECIFIC_ROLES_ALLOWED"] = "Allowed only for members with specific roles!";
+    Message["NOT_ALLOWED_REQUEST"] = "Not Allowed Request!";
+    Message["PROVIDE_ALLOWED_FORMAT"] = "Please provide jpg, jpeg or png images!";
+    Message["SELF_SUBSCRIPTION_DENIED"] = "Self subscription is denied!";
+})(Message || (exports.Message = Message = {}));
 
 
 /***/ }),
