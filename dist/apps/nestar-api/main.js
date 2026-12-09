@@ -438,7 +438,6 @@ let MemberResolver = class MemberResolver {
 exports.MemberResolver = MemberResolver;
 __decorate([
     (0, graphql_1.Mutation)(() => member_1.Member),
-    (0, common_1.UsePipes)(common_1.ValidationPipe),
     __param(0, (0, graphql_1.Args)("input")),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [typeof (_b = typeof member_input_1.MemberInput !== "undefined" && member_input_1.MemberInput) === "function" ? _b : Object]),
@@ -446,7 +445,6 @@ __decorate([
 ], MemberResolver.prototype, "signup", null);
 __decorate([
     (0, graphql_1.Mutation)(() => member_1.Member),
-    (0, common_1.UsePipes)(common_1.ValidationPipe),
     __param(0, (0, graphql_1.Args)("input")),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [typeof (_d = typeof member_input_1.LoginInput !== "undefined" && member_input_1.LoginInput) === "function" ? _d : Object]),
@@ -1192,8 +1190,10 @@ var exports = __webpack_exports__;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 const core_1 = __webpack_require__(/*! @nestjs/core */ "@nestjs/core");
 const app_module_1 = __webpack_require__(/*! ./app.module */ "./apps/nestar-api/src/app.module.ts");
+const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
 async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule);
+    app.useGlobalPipes(new common_1.ValidationPipe());
     await app.listen(process.env.PORT_API ?? 3000);
 }
 void bootstrap();
