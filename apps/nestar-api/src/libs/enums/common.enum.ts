@@ -7,6 +7,7 @@ export enum Message {
   UPLOAD_FAILED = 'Upload failed!',
   BAD_REQUEST = 'Bad Request',
 
+  USED_MEMBER_NICK_OR_NAME = 'Already used member nick or name!',
   NO_MEMBER_NICK = 'No member with that member nick!',
   BLOCKED_USER = 'You have been blocked!',
   WRONG_PASSWORD = 'Wrong password, try again!',
@@ -16,4 +17,5 @@ export enum Message {
   NOT_ALLOWED_REQUEST = 'Not Allowed Request!',
   PROVIDE_ALLOWED_FORMAT = 'Please provide jpg, jpeg or png images!',
   SELF_SUBSCRIPTION_DENIED = 'Self subscription is denied!',
+  NO_MEMBER_FOUND = "NO_MEMBER_FOUND",
 }

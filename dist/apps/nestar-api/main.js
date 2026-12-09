@@ -83,6 +83,14 @@ exports.AppModule = AppModule = __decorate([
                 autoSchemaFile: true,
                 playground: true,
                 uploads: false,
+                formatError: (error) => {
+                    const graphQLFormattedError = {
+                        code: error?.extensions?.code,
+                        message: error?.extensions?.exception?.response?.message || error?.extensions?.exception?.message || error?.message,
+                    };
+                    console.log('GRAPHQL GLOBAL ERROR:', graphQLFormattedError);
+                    return graphQLFormattedError;
+                },
             }),
             components_module_1.ComponentsModule,
             database_module_1.DatabaseModule
@@ -397,7 +405,6 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.MemberResolver = void 0;
 const graphql_1 = __webpack_require__(/*! @nestjs/graphql */ "@nestjs/graphql");
 const member_service_1 = __webpack_require__(/*! ./member.service */ "./apps/nestar-api/src/components/member/member.service.ts");
-const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
 const member_input_1 = __webpack_require__(/*! ../../libs/dto/member/member.input */ "./apps/nestar-api/src/libs/dto/member/member.input.ts");
 const member_1 = __webpack_require__(/*! ../../libs/dto/member/member */ "./apps/nestar-api/src/libs/dto/member/member.ts");
 let MemberResolver = class MemberResolver {
@@ -406,25 +413,12 @@ let MemberResolver = class MemberResolver {
         this.memberService = memberService;
     }
     async signup(input) {
-        try {
-            console.log('Mutation: signup');
-            console.log('Input:', input);
-            return this.memberService.signup(input);
-        }
-        catch (err) {
-            console.log('Error in signup:', err);
-            throw new common_1.InternalServerErrorException(err);
-        }
+        console.log('Mutation: signup');
+        return this.memberService.signup(input);
     }
     async login(input) {
-        try {
-            console.log('Mutation: login');
-            return this.memberService.login(input);
-        }
-        catch (err) {
-            console.log('Error in login:', err);
-            throw new common_1.InternalServerErrorException(err);
-        }
+        console.log('Mutation: login');
+        return this.memberService.login(input);
     }
     async updateMember() {
         console.log('Mutation: updateMember');
@@ -508,8 +502,8 @@ let MemberService = class MemberService {
             return result;
         }
         catch (err) {
-            console.log('Error , service.model:', err);
-            throw new common_1.BadRequestException(err);
+            console.log('Error , service.model:', err instanceof Error ? err.message : err);
+            throw new common_1.BadRequestException(common_enum_1.Message.USED_MEMBER_NICK_OR_NAME);
         }
     }
     async login(input) {
@@ -910,6 +904,7 @@ var Message;
     Message["REMOVE_FAILED"] = "Remove failed!";
     Message["UPLOAD_FAILED"] = "Upload failed!";
     Message["BAD_REQUEST"] = "Bad Request";
+    Message["USED_MEMBER_NICK_OR_NAME"] = "Already used member nick or name!";
     Message["NO_MEMBER_NICK"] = "No member with that member nick!";
     Message["BLOCKED_USER"] = "You have been blocked!";
     Message["WRONG_PASSWORD"] = "Wrong password, try again!";
@@ -919,6 +914,7 @@ var Message;
     Message["NOT_ALLOWED_REQUEST"] = "Not Allowed Request!";
     Message["PROVIDE_ALLOWED_FORMAT"] = "Please provide jpg, jpeg or png images!";
     Message["SELF_SUBSCRIPTION_DENIED"] = "Self subscription is denied!";
+    Message["NO_MEMBER_FOUND"] = "NO_MEMBER_FOUND";
 })(Message || (exports.Message = Message = {}));
 
 
