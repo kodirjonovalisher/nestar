@@ -187,11 +187,20 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AuthModule = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
 const auth_service_1 = __webpack_require__(/*! ./auth.service */ "./apps/nestar-api/src/components/auth/auth.service.ts");
+const axios_1 = __webpack_require__(/*! @nestjs/axios */ "@nestjs/axios");
+const jwt_1 = __webpack_require__(/*! @nestjs/jwt */ "@nestjs/jwt");
 let AuthModule = class AuthModule {
 };
 exports.AuthModule = AuthModule;
 exports.AuthModule = AuthModule = __decorate([
     (0, common_1.Module)({
+        imports: [
+            axios_1.HttpModule,
+            jwt_1.JwtModule.register({
+                secret: `${process.env.SECRET_TOKEN}`,
+                signOptions: { expiresIn: '30d' },
+            }),
+        ],
         providers: [auth_service_1.AuthService],
         exports: [auth_service_1.AuthService]
     })
@@ -246,11 +255,20 @@ var __importStar = (this && this.__importStar) || (function () {
         return result;
     };
 })();
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.AuthService = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+const jwt_1 = __webpack_require__(/*! @nestjs/jwt */ "@nestjs/jwt");
 const bcrypt = __importStar(__webpack_require__(/*! bcryptjs */ "bcryptjs"));
 let AuthService = class AuthService {
+    jwtService;
+    constructor(jwtService) {
+        this.jwtService = jwtService;
+    }
     async hashPassword(memberPassword) {
         const salt = await bcrypt.genSalt();
         return await bcrypt.hash(memberPassword, salt);
@@ -258,10 +276,24 @@ let AuthService = class AuthService {
     async comparePassword(memberPassword, hashedPassword) {
         return await bcrypt.compare(memberPassword, hashedPassword);
     }
+    async createToken(member) {
+        const payload = {};
+        Object.keys(member['_doc'] ? member['_doc'] : member).map((ele) => {
+            payload[`${ele}`] = member[`${ele}`];
+        });
+        delete payload.memberPassword;
+        console.log("payload:", payload);
+        return await this.jwtService.signAsync(payload);
+    }
+    async verifyToken(token) {
+        const member = await this.jwtService.verifyAsync(token);
+        return member;
+    }
 };
 exports.AuthService = AuthService;
 exports.AuthService = AuthService = __decorate([
-    (0, common_1.Injectable)()
+    (0, common_1.Injectable)(),
+    __metadata("design:paramtypes", [typeof (_a = typeof jwt_1.JwtService !== "undefined" && jwt_1.JwtService) === "function" ? _a : Object])
 ], AuthService);
 
 
@@ -575,6 +607,8 @@ let MemberService = class MemberService {
         input.memberPassword = await this.authService.hashPassword(input.memberPassword);
         try {
             const result = await this.memberModel.create(input);
+            result.accessToken = await this.authService.createToken(result);
+            ``;
             return result;
         }
         catch (err) {
@@ -599,6 +633,7 @@ let MemberService = class MemberService {
         if (!isMatch) {
             throw new common_1.InternalServerErrorException(common_enum_1.Message.WRONG_PASSWORD);
         }
+        response.accessToken = await this.authService.createToken(response);
         return response;
     }
     async updateMember() {
@@ -857,6 +892,7 @@ let Member = class Member {
     deletedAt;
     createdAt;
     updatedAt;
+    accessToken;
 };
 exports.Member = Member;
 __decorate([
@@ -955,6 +991,10 @@ __decorate([
     (0, graphql_1.Field)(() => Date),
     __metadata("design:type", typeof (_f = typeof Date !== "undefined" && Date) === "function" ? _f : Object)
 ], Member.prototype, "updatedAt", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => String, { nullable: true }),
+    __metadata("design:type", String)
+], Member.prototype, "accessToken", void 0);
 exports.Member = Member = __decorate([
     (0, graphql_1.ObjectType)()
 ], Member);
@@ -1201,6 +1241,16 @@ module.exports = require("@nestjs/apollo");
 
 /***/ }),
 
+/***/ "@nestjs/axios":
+/*!********************************!*\
+  !*** external "@nestjs/axios" ***!
+  \********************************/
+/***/ ((module) => {
+
+module.exports = require("@nestjs/axios");
+
+/***/ }),
+
 /***/ "@nestjs/common":
 /*!*********************************!*\
   !*** external "@nestjs/common" ***!
@@ -1238,6 +1288,16 @@ module.exports = require("@nestjs/core");
 /***/ ((module) => {
 
 module.exports = require("@nestjs/graphql");
+
+/***/ }),
+
+/***/ "@nestjs/jwt":
+/*!******************************!*\
+  !*** external "@nestjs/jwt" ***!
+  \******************************/
+/***/ ((module) => {
+
+module.exports = require("@nestjs/jwt");
 
 /***/ }),
 
