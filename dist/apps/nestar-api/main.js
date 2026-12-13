@@ -679,6 +679,7 @@ const roles_decorator_1 = __webpack_require__(/*! ../auth/decorators/roles.decor
 const member_enum_1 = __webpack_require__(/*! ../../libs/enums/member.enum */ "./apps/nestar-api/src/libs/enums/member.enum.ts");
 const roles_guard_1 = __webpack_require__(/*! ../auth/guards/roles.guard */ "./apps/nestar-api/src/components/auth/guards/roles.guard.ts");
 const member_update_1 = __webpack_require__(/*! ../../libs/dto/member/member.update */ "./apps/nestar-api/src/libs/dto/member/member.update.ts");
+const config_1 = __webpack_require__(/*! ../../libs/config */ "./apps/nestar-api/src/libs/config.ts");
 let MemberResolver = class MemberResolver {
     memberService;
     constructor(memberService) {
@@ -706,9 +707,10 @@ let MemberResolver = class MemberResolver {
         delete input._id;
         return this.memberService.updateMember(memberId, input);
     }
-    async getMember() {
+    async getMember(input) {
         console.log('Query: getMember');
-        return this.memberService.getMember();
+        const targetId = (0, config_1.shapeIntoMongoObjectId)(input);
+        return this.memberService.getMember(targetId);
     }
     async getAllMembersByAdmin() {
         return this.memberService.getAllMembersByAdmin();
@@ -760,9 +762,10 @@ __decorate([
     __metadata("design:returntype", typeof (_k = typeof Promise !== "undefined" && Promise) === "function" ? _k : Object)
 ], MemberResolver.prototype, "updateMember", null);
 __decorate([
-    (0, graphql_1.Query)(() => String),
+    (0, graphql_1.Query)(() => member_1.Member),
+    __param(0, (0, graphql_1.Args)('memberId')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
+    __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", typeof (_l = typeof Promise !== "undefined" && Promise) === "function" ? _l : Object)
 ], MemberResolver.prototype, "getMember", null);
 __decorate([
@@ -864,8 +867,17 @@ let MemberService = class MemberService {
         result.accessToken = await this.authService.createToken(result);
         return result;
     }
-    async getMember() {
-        return 'getMember executed!';
+    async getMember(targetId) {
+        const search = {
+            _id: targetId,
+            memberStatus: {
+                $in: [member_enum_1.MemberStatus.ACTIVE, member_enum_1.MemberStatus.BLOCK],
+            },
+        };
+        const result = await this.memberModel.findOne(search).exec();
+        if (!result)
+            throw new common_1.InternalServerErrorException(common_enum_1.Message.NO_DATA_FOUND);
+        return result;
     }
     async getAllMembersByAdmin() {
         return 'getAllMembersByAdmin  executed!';
