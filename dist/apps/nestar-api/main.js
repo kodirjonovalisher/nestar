@@ -727,7 +727,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o;
+var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.MemberResolver = void 0;
 const graphql_1 = __webpack_require__(/*! @nestjs/graphql */ "@nestjs/graphql");
@@ -774,6 +774,10 @@ let MemberResolver = class MemberResolver {
         console.log('Query: getMember');
         const targetId = (0, config_1.shapeIntoMongoObjectId)(input);
         return this.memberService.getMember(memberId, targetId);
+    }
+    async getAgents(input, memberId) {
+        console.log('Query: getAgents');
+        return this.memberService.getAgents(memberId, input);
     }
     async getAllMembersByAdmin() {
         return this.memberService.getAllMembersByAdmin();
@@ -834,18 +838,27 @@ __decorate([
     __metadata("design:returntype", typeof (_l = typeof Promise !== "undefined" && Promise) === "function" ? _l : Object)
 ], MemberResolver.prototype, "getMember", null);
 __decorate([
+    (0, common_1.UseGuards)(without_guard_1.WithoutGuard),
+    (0, graphql_1.Query)(() => member_1.Members),
+    __param(0, (0, graphql_1.Args)('input')),
+    __param(1, (0, authMember_decorator_1.AuthMember)('_id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [typeof (_m = typeof member_input_1.AgentsInquiry !== "undefined" && member_input_1.AgentsInquiry) === "function" ? _m : Object, Object]),
+    __metadata("design:returntype", typeof (_o = typeof Promise !== "undefined" && Promise) === "function" ? _o : Object)
+], MemberResolver.prototype, "getAgents", null);
+__decorate([
     (0, roles_decorator_1.Roles)(member_enum_1.MemberType.ADMIN),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
     (0, graphql_1.Mutation)(() => String),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
-    __metadata("design:returntype", typeof (_m = typeof Promise !== "undefined" && Promise) === "function" ? _m : Object)
+    __metadata("design:returntype", typeof (_p = typeof Promise !== "undefined" && Promise) === "function" ? _p : Object)
 ], MemberResolver.prototype, "getAllMembersByAdmin", null);
 __decorate([
     (0, graphql_1.Mutation)(() => String),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
-    __metadata("design:returntype", typeof (_o = typeof Promise !== "undefined" && Promise) === "function" ? _o : Object)
+    __metadata("design:returntype", typeof (_q = typeof Promise !== "undefined" && Promise) === "function" ? _q : Object)
 ], MemberResolver.prototype, "updateMemberByAdmin", null);
 exports.MemberResolver = MemberResolver = __decorate([
     (0, graphql_1.Resolver)(),
@@ -962,6 +975,41 @@ let MemberService = class MemberService {
             }
         }
         return targetMember;
+    }
+    async getAgents(memberId, input) {
+        const { text } = input.search;
+        const match = {
+            memberType: member_enum_1.MemberType.AGENT, memberStatus: member_enum_1.MemberStatus.ACTIVE
+        };
+        const sort = {
+            [input?.sort ?? 'createdAt']: input?.direction ?? common_enum_1.Direction.DESC
+        };
+        if (text)
+            match.memberNick = { $regex: new RegExp(text, 'i'), };
+        console.log('match:', match);
+        const result = await this.memberModel
+            .aggregate([
+            { $match: match },
+            { $sort: sort },
+            {
+                $facet: {
+                    list: [
+                        {
+                            $skip: (input.page - 1) * input.limit,
+                        },
+                        {
+                            $limit: input.limit,
+                        },
+                    ],
+                    metaCounter: [{ $count: 'total' }],
+                },
+            },
+        ])
+            .exec();
+        console.log('result:', result);
+        if (!result.length)
+            throw new common_1.InternalServerErrorException(common_enum_1.Message.NO_DATA_FOUND);
+        return result[0];
     }
     async getAllMembersByAdmin() {
         return 'getAllMembersByAdmin  executed!';
@@ -1164,8 +1212,15 @@ exports.DatabaseModule = DatabaseModule = __decorate([
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.shapeIntoMongoObjectId = void 0;
+exports.shapeIntoMongoObjectId = exports.availableAgentSorts = void 0;
 const bson_1 = __webpack_require__(/*! bson */ "bson");
+exports.availableAgentSorts = [
+    'createdAt',
+    'updatedAt',
+    'memberLikes',
+    'memberViews',
+    'memberRank',
+];
 const shapeIntoMongoObjectId = (target) => {
     return typeof target === 'string' ? new bson_1.ObjectId(target) : target;
 };
@@ -1181,21 +1236,57 @@ exports.shapeIntoMongoObjectId = shapeIntoMongoObjectId;
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
 var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var _a, _b;
+var _a, _b, _c;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.LoginInput = exports.MemberInput = void 0;
+exports.AgentsInquiry = exports.LoginInput = exports.MemberInput = void 0;
 const graphql_1 = __webpack_require__(/*! @nestjs/graphql */ "@nestjs/graphql");
 const class_validator_1 = __webpack_require__(/*! class-validator */ "class-validator");
 const member_enum_1 = __webpack_require__(/*! ../../enums/member.enum */ "./apps/nestar-api/src/libs/enums/member.enum.ts");
+const readline = __importStar(__webpack_require__(/*! readline */ "readline"));
+const common_enum_1 = __webpack_require__(/*! ../../enums/common.enum */ "./apps/nestar-api/src/libs/enums/common.enum.ts");
+const config_1 = __webpack_require__(/*! ../../config */ "./apps/nestar-api/src/libs/config.ts");
 let MemberInput = class MemberInput {
     memberNick;
     memberPassword;
@@ -1206,13 +1297,13 @@ let MemberInput = class MemberInput {
 exports.MemberInput = MemberInput;
 __decorate([
     (0, class_validator_1.IsNotEmpty)(),
-    (0, class_validator_1.Length)(3, 13),
+    (0, class_validator_1.Length)(3, 12),
     (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], MemberInput.prototype, "memberNick", void 0);
 __decorate([
     (0, class_validator_1.IsNotEmpty)(),
-    (0, class_validator_1.Length)(3, 10),
+    (0, class_validator_1.Length)(5, 12),
     (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], MemberInput.prototype, "memberPassword", void 0);
@@ -1241,19 +1332,69 @@ let LoginInput = class LoginInput {
 exports.LoginInput = LoginInput;
 __decorate([
     (0, class_validator_1.IsNotEmpty)(),
-    (0, class_validator_1.Length)(3, 13),
+    (0, class_validator_1.Length)(3, 12),
     (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], LoginInput.prototype, "memberNick", void 0);
 __decorate([
     (0, class_validator_1.IsNotEmpty)(),
-    (0, class_validator_1.Length)(3, 10),
+    (0, class_validator_1.Length)(5, 12),
     (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], LoginInput.prototype, "memberPassword", void 0);
 exports.LoginInput = LoginInput = __decorate([
     (0, graphql_1.InputType)()
 ], LoginInput);
+let AISearch = class AISearch {
+    text;
+};
+__decorate([
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, graphql_1.Field)(() => String, { nullable: true }),
+    __metadata("design:type", String)
+], AISearch.prototype, "text", void 0);
+AISearch = __decorate([
+    (0, graphql_1.InputType)()
+], AISearch);
+let AgentsInquiry = class AgentsInquiry {
+    page;
+    limit;
+    sort;
+    direction;
+    search;
+};
+exports.AgentsInquiry = AgentsInquiry;
+__decorate([
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.Min)(1),
+    (0, graphql_1.Field)(() => graphql_1.Int),
+    __metadata("design:type", Number)
+], AgentsInquiry.prototype, "page", void 0);
+__decorate([
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.Min)(1),
+    (0, graphql_1.Field)(() => graphql_1.Int),
+    __metadata("design:type", Number)
+], AgentsInquiry.prototype, "limit", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(config_1.availableAgentSorts),
+    (0, graphql_1.Field)(() => String, { nullable: true }),
+    __metadata("design:type", String)
+], AgentsInquiry.prototype, "sort", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, graphql_1.Field)(() => common_enum_1.Direction, { nullable: true }),
+    __metadata("design:type", typeof (_c = typeof readline !== "undefined" && readline.Direction) === "function" ? _c : Object)
+], AgentsInquiry.prototype, "direction", void 0);
+__decorate([
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, graphql_1.Field)(() => AISearch),
+    __metadata("design:type", AISearch)
+], AgentsInquiry.prototype, "search", void 0);
+exports.AgentsInquiry = AgentsInquiry = __decorate([
+    (0, graphql_1.InputType)()
+], AgentsInquiry);
 
 
 /***/ }),
@@ -1276,7 +1417,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 var _a, _b, _c, _d, _e, _f;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.Member = void 0;
+exports.Members = exports.TotalCounter = exports.Member = void 0;
 const graphql_1 = __webpack_require__(/*! @nestjs/graphql */ "@nestjs/graphql");
 const member_enum_1 = __webpack_require__(/*! ../../enums/member.enum */ "./apps/nestar-api/src/libs/enums/member.enum.ts");
 let Member = class Member {
@@ -1411,6 +1552,33 @@ __decorate([
 exports.Member = Member = __decorate([
     (0, graphql_1.ObjectType)()
 ], Member);
+let TotalCounter = class TotalCounter {
+    total;
+};
+exports.TotalCounter = TotalCounter;
+__decorate([
+    (0, graphql_1.Field)(() => graphql_1.Int, { nullable: true }),
+    __metadata("design:type", Number)
+], TotalCounter.prototype, "total", void 0);
+exports.TotalCounter = TotalCounter = __decorate([
+    (0, graphql_1.ObjectType)()
+], TotalCounter);
+let Members = class Members {
+    list;
+    metaCounter;
+};
+exports.Members = Members;
+__decorate([
+    (0, graphql_1.Field)(() => [Member]),
+    __metadata("design:type", Array)
+], Members.prototype, "list", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => [TotalCounter], { nullable: true }),
+    __metadata("design:type", Array)
+], Members.prototype, "metaCounter", void 0);
+exports.Members = Members = __decorate([
+    (0, graphql_1.ObjectType)()
+], Members);
 
 
 /***/ }),
@@ -1516,11 +1684,12 @@ exports.MemberUpdate = MemberUpdate = __decorate([
 /*!*******************************************************!*\
   !*** ./apps/nestar-api/src/libs/enums/common.enum.ts ***!
   \*******************************************************/
-/***/ ((__unused_webpack_module, exports) => {
+/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.Message = void 0;
+exports.Direction = exports.Message = void 0;
+const graphql_1 = __webpack_require__(/*! @nestjs/graphql */ "@nestjs/graphql");
 var Message;
 (function (Message) {
     Message["SOMETHING_WENT_WRONG"] = "Something went wrong!";
@@ -1542,6 +1711,14 @@ var Message;
     Message["SELF_SUBSCRIPTION_DENIED"] = "Self subscription is denied!";
     Message["NO_MEMBER_FOUND"] = "NO_MEMBER_FOUND";
 })(Message || (exports.Message = Message = {}));
+var Direction;
+(function (Direction) {
+    Direction[Direction["ASC"] = 1] = "ASC";
+    Direction[Direction["DESC"] = -1] = "DESC";
+})(Direction || (exports.Direction = Direction = {}));
+(0, graphql_1.registerEnumType)(Direction, {
+    name: 'Direction',
+});
 
 
 /***/ }),
@@ -1923,6 +2100,16 @@ module.exports = require("mongoose");
 /***/ ((module) => {
 
 module.exports = require("rxjs/operators");
+
+/***/ }),
+
+/***/ "readline":
+/*!***************************!*\
+  !*** external "readline" ***!
+  \***************************/
+/***/ ((module) => {
+
+module.exports = require("readline");
 
 /***/ })
 
