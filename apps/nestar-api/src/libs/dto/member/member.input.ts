@@ -13,7 +13,7 @@ export class MemberInput {
     memberNick!: string;
 
     @IsNotEmpty()
-    @Length(5, 12)
+    @Length(3, 12)
     @Field(() => String)
     memberPassword!: string;
 
@@ -38,7 +38,7 @@ export class LoginInput {
     memberNick!: string;
 
     @IsNotEmpty()
-    @Length(5, 12)
+    @Length(3, 12)
     @Field(() => String)
     memberPassword!: string;
 }

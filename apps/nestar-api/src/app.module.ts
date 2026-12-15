@@ -23,7 +23,10 @@ import { T } from './libs/types/common';
           const graphQLFormattedError = {
             code: error?.extensions?.code,
             message:
-              error?.extensions?.exception?.response?.message || error?.extensions?.exception?.message || error?.message,
+              error?.extensions?.originalError?.message ||
+              error?.extensions?.exception?.response?.message ||
+              error?.extensions?.exception?.message ||
+              error?.message,
           };
           console.log('GRAPHQL GLOBAL ERROR:', graphQLFormattedError);
           return graphQLFormattedError;
