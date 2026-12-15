@@ -727,7 +727,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s;
+var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t, _u, _v, _w;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.MemberResolver = void 0;
 const graphql_1 = __webpack_require__(/*! @nestjs/graphql */ "@nestjs/graphql");
@@ -743,6 +743,9 @@ const roles_guard_1 = __webpack_require__(/*! ../auth/guards/roles.guard */ "./a
 const member_update_1 = __webpack_require__(/*! ../../libs/dto/member/member.update */ "./apps/nestar-api/src/libs/dto/member/member.update.ts");
 const config_1 = __webpack_require__(/*! ../../libs/config */ "./apps/nestar-api/src/libs/config.ts");
 const without_guard_1 = __webpack_require__(/*! ../auth/guards/without.guard */ "./apps/nestar-api/src/components/auth/guards/without.guard.ts");
+const graphql_upload_1 = __webpack_require__(/*! graphql-upload */ "graphql-upload");
+const fs_1 = __webpack_require__(/*! fs */ "fs");
+const common_enum_1 = __webpack_require__(/*! ../../libs/enums/common.enum */ "./apps/nestar-api/src/libs/enums/common.enum.ts");
 let MemberResolver = class MemberResolver {
     memberService;
     constructor(memberService) {
@@ -786,6 +789,55 @@ let MemberResolver = class MemberResolver {
     async updateMemberByAdmin(input) {
         console.log('Mutation: updateMemberByAdmin');
         return await this.memberService.updateMemberByAdmin(input);
+    }
+    async imageUploader({ createReadStream, filename, mimetype }, target) {
+        console.log('Mutation: imageUploader');
+        if (!filename)
+            throw new Error(common_enum_1.Message.UPLOAD_FAILED);
+        const validMime = config_1.validMimeTypes.includes(mimetype);
+        if (!validMime)
+            throw new Error(common_enum_1.Message.PROVIDE_ALLOWED_FORMAT);
+        const imageName = (0, config_1.getSerialForImage)(filename);
+        const url = `uploads/${target}/${imageName}`;
+        const stream = createReadStream();
+        const result = await new Promise((resolve, reject) => {
+            stream
+                .pipe((0, fs_1.createWriteStream)(url))
+                .on('finish', async () => resolve(true))
+                .on('error', () => reject(false));
+        });
+        if (!result)
+            throw new Error(common_enum_1.Message.UPLOAD_FAILED);
+        return url;
+    }
+    async imagesUploader(files, target) {
+        console.log('Mutation: imagesUploader');
+        const uploadedImages = [];
+        const promisedList = files.map(async (img, index) => {
+            try {
+                const { filename, mimetype, encoding, createReadStream } = await img;
+                const validMime = config_1.validMimeTypes.includes(mimetype);
+                if (!validMime)
+                    throw new Error(common_enum_1.Message.PROVIDE_ALLOWED_FORMAT);
+                const imageName = (0, config_1.getSerialForImage)(filename);
+                const url = `uploads/${target}/${imageName}`;
+                const stream = createReadStream();
+                const result = await new Promise((resolve, reject) => {
+                    stream
+                        .pipe((0, fs_1.createWriteStream)(url))
+                        .on('finish', () => resolve(true))
+                        .on('error', () => reject(false));
+                });
+                if (!result)
+                    throw new Error(common_enum_1.Message.UPLOAD_FAILED);
+                uploadedImages[index] = url;
+            }
+            catch (err) {
+                console.log('Error, file missing!');
+            }
+        });
+        await Promise.all(promisedList);
+        return uploadedImages;
     }
 };
 exports.MemberResolver = MemberResolver;
@@ -865,6 +917,24 @@ __decorate([
     __metadata("design:paramtypes", [typeof (_r = typeof member_update_1.MemberUpdate !== "undefined" && member_update_1.MemberUpdate) === "function" ? _r : Object]),
     __metadata("design:returntype", typeof (_s = typeof Promise !== "undefined" && Promise) === "function" ? _s : Object)
 ], MemberResolver.prototype, "updateMemberByAdmin", null);
+__decorate([
+    (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
+    (0, graphql_1.Mutation)((returns) => String),
+    __param(0, (0, graphql_1.Args)({ name: 'file', type: () => graphql_upload_1.GraphQLUpload })),
+    __param(1, (0, graphql_1.Args)('target')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, typeof (_t = typeof String !== "undefined" && String) === "function" ? _t : Object]),
+    __metadata("design:returntype", typeof (_u = typeof Promise !== "undefined" && Promise) === "function" ? _u : Object)
+], MemberResolver.prototype, "imageUploader", null);
+__decorate([
+    (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
+    (0, graphql_1.Mutation)((returns) => [String]),
+    __param(0, (0, graphql_1.Args)('files', { type: () => [graphql_upload_1.GraphQLUpload] })),
+    __param(1, (0, graphql_1.Args)('target')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Array, typeof (_v = typeof String !== "undefined" && String) === "function" ? _v : Object]),
+    __metadata("design:returntype", typeof (_w = typeof Promise !== "undefined" && Promise) === "function" ? _w : Object)
+], MemberResolver.prototype, "imagesUploader", null);
 exports.MemberResolver = MemberResolver = __decorate([
     (0, graphql_1.Resolver)(),
     __metadata("design:paramtypes", [typeof (_a = typeof member_service_1.MemberService !== "undefined" && member_service_1.MemberService) === "function" ? _a : Object])
@@ -1256,12 +1326,47 @@ exports.DatabaseModule = DatabaseModule = __decorate([
 /*!********************************************!*\
   !*** ./apps/nestar-api/src/libs/config.ts ***!
   \********************************************/
-/***/ ((__unused_webpack_module, exports, __webpack_require__) => {
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.shapeIntoMongoObjectId = exports.availableMemberSorts = exports.availableAgentSorts = void 0;
+exports.getSerialForImage = exports.validMimeTypes = exports.shapeIntoMongoObjectId = exports.availableMemberSorts = exports.availableAgentSorts = void 0;
 const bson_1 = __webpack_require__(/*! bson */ "bson");
+const uuid_1 = __webpack_require__(/*! uuid */ "uuid");
+const path = __importStar(__webpack_require__(/*! path */ "path"));
 exports.availableAgentSorts = [
     'createdAt',
     'updatedAt',
@@ -1279,6 +1384,12 @@ const shapeIntoMongoObjectId = (target) => {
     return typeof target === 'string' ? new bson_1.ObjectId(target) : target;
 };
 exports.shapeIntoMongoObjectId = shapeIntoMongoObjectId;
+exports.validMimeTypes = ['image/png', 'image/jpg', 'image/jpeg'];
+const getSerialForImage = (filename) => {
+    const ext = path.parse(filename).ext;
+    return (0, uuid_1.v4)() + ext;
+};
+exports.getSerialForImage = getSerialForImage;
 
 
 /***/ }),
@@ -2199,6 +2310,16 @@ module.exports = require("class-validator");
 
 /***/ }),
 
+/***/ "graphql-upload":
+/*!*********************************!*\
+  !*** external "graphql-upload" ***!
+  \*********************************/
+/***/ ((module) => {
+
+module.exports = require("graphql-upload");
+
+/***/ }),
+
 /***/ "mongoose":
 /*!***************************!*\
   !*** external "mongoose" ***!
@@ -2216,6 +2337,36 @@ module.exports = require("mongoose");
 /***/ ((module) => {
 
 module.exports = require("rxjs/operators");
+
+/***/ }),
+
+/***/ "uuid":
+/*!***********************!*\
+  !*** external "uuid" ***!
+  \***********************/
+/***/ ((module) => {
+
+module.exports = require("uuid");
+
+/***/ }),
+
+/***/ "fs":
+/*!*********************!*\
+  !*** external "fs" ***!
+  \*********************/
+/***/ ((module) => {
+
+module.exports = require("fs");
+
+/***/ }),
+
+/***/ "path":
+/*!***********************!*\
+  !*** external "path" ***!
+  \***********************/
+/***/ ((module) => {
+
+module.exports = require("path");
 
 /***/ }),
 
