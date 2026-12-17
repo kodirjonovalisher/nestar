@@ -5,6 +5,7 @@ import {
     PropertyStatus,
     PropertyType,
 } from '../../enums/property.enum';
+import { Member } from '../member/member';
 
 @ObjectType()
 export class Property {
@@ -80,6 +81,9 @@ export class Property {
     @Field(() => Date)
     updatedAt!: Date;
 
-    @Field(() => String, { nullable: true })
-    accessToken?: string;
+    // from aggregation
+
+    @Field(() => Member, { nullable: true })
+    memberData?: Member
+
 }
