@@ -315,4 +315,37 @@ export class PropertyService {
         return result[0];
     }
 
+    public async updatePropertyByAdmin(input: PropertyUpdate): Promise<Property> {
+        let { propertyStatus, soldAt, deletedAt } = input;
+
+        const search: T = {
+            _id: input._id,
+            propertyStatus: PropertyStatus.ACTIVE,
+        };
+
+        if (propertyStatus === PropertyStatus.SOLD) soldAt = moment().toDate();
+        else if (propertyStatus === PropertyStatus.DELETE) deletedAt = moment().toDate();
+
+        const result = await this.propertyModel
+            // @ts-ignore
+            .findOneAndUpdate(search, input, {
+                new: true,
+            })
+            .exec();
+
+        if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
+
+        if (soldAt || deletedAt) {
+            await this.memberService.memberStatusEditor({
+                // @ts-ignore
+                _id: result.memberId,
+                targetKey: 'memberProperties',
+                modifier: -1,
+            });
+        }
+
+        // @ts-ignore
+        return result;
+    }
+
 }
