@@ -11,7 +11,6 @@ import { Types, type ObjectId } from 'mongoose';
 import { WithoutGuard } from '../auth/guards/without.guard';
 import { shapeIntoMongoObjectId } from '../../libs/config';
 import { PropertyUpdate } from '../../libs/dto/property/property.update';
-import { AuthGuard } from '../auth/guards/auth.guard';
 
 
 @Resolver()
@@ -81,11 +80,10 @@ export class PropertyResolver {
     // ADMIN
 
     @Roles(MemberType.ADMIN)
-    @UseGuards(AuthGuard)
+    @UseGuards(RolesGuard)
     @Query((returns) => Properties)
     public async getAllPropertiesByAdmin(
         @Args('input') input: AllPropertiesInquiry,
-        @AuthMember('_id') memberId: Types.ObjectId,
     ): Promise<Properties> {
         console.log('query: getAllPropertiesByAdmin');
         return await this.propertyService.getAllPropertiesByAdmin(input);

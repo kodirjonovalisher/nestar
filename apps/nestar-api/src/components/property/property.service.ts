@@ -160,9 +160,7 @@ export class PropertyService {
                             { $limit: input.limit },
                             // meLiked
                             lookupMember,
-                            // {
-                            // 	$unwind: '$memberdata',
-                            // },
+                            { $unwind: '$memberData' },
                         ],
                         metaCounter: [{ $count: 'total' }],
                     },
