@@ -343,8 +343,20 @@ export class PropertyService {
                 modifier: -1,
             });
         }
-
         // @ts-ignore
+        return result;
+    }
+
+    public async removePropertyByAdmin(propertyId: Types.ObjectId): Promise<Property> {
+        const search: T = {
+            _id: propertyId,
+            propertyStatus: PropertyStatus.DELETE,
+        };
+
+        const result = await this.propertyModel.findOneAndDelete(search).exec();
+
+        if (!result) throw new InternalServerErrorException(Message.REMOVE_FAILED);
+
         return result;
     }
 
