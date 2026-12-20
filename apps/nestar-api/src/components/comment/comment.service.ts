@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, InternalServerErrorException, } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model, ObjectId, Types } from 'mongoose';
 import { BoardArticleService } from '../board-article/board-article.service';
 import { PropertyService } from '../property/property.service';
 import { Comment, Comments } from '../../libs/dto/comment/comment';
@@ -43,6 +43,7 @@ export class CommentService {
         switch (input.commentGroup) {
             case CommentGroup.PROPERTY:
                 await this.propertyService.propertyStatsEditor({
+
                     _id: input.commentRefId,
                     targetKey: 'propertyComments',
                     modifier: 1,
@@ -133,5 +134,15 @@ export class CommentService {
         }
 
         return result[0];
+    }
+
+    public async removeCommentByAdmin(input: ObjectId): Promise<Comment> {
+        const result = await this.commentModel.findByIdAndDelete(input);
+
+        if (!result) {
+            throw new InternalServerErrorException(Message.REMOVE_FAILED);
+        }
+
+        return result;
     }
 }
