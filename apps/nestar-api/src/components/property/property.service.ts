@@ -78,9 +78,8 @@ export class PropertyService {
         }
 
         targetProperty.memberData = await this.memberService.getMember(
-            // @ts-ignore
             null,
-            targetProperty.memberId,
+            shapeIntoMongoObjectId(targetProperty.memberId),
         );
 
         return targetProperty;
