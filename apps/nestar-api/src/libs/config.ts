@@ -25,6 +25,12 @@ export const availablePropertySorts = [
     'propertyPrice',
 ];
 export const availableOptions = ['propertyBarter', 'propertyRent'];
+export const availableBoardArticleSorts = [
+    'createdAt',
+    'updatedAt',
+    'articleLikes',
+    'articleViews',
+];
 
 // IMAGE CONFIGURATION (config.js)
 import { v4 as uuidv4 } from 'uuid';
