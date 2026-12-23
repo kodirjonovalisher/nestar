@@ -13,6 +13,9 @@ import { StatisticModifier, T } from '../../libs/types/common';
 import { ViewService } from '../view/view.service';
 import { PropertyUpdate } from '../../libs/dto/property/property.update';
 import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
+import { LikeService } from '../like/like.service';
+import { LikeInput } from '../../libs/dto/like/like.input';
+import { LikeGroup } from '../../libs/enums/like.enum';
 
 @Injectable()
 export class PropertyService {
@@ -20,6 +23,7 @@ export class PropertyService {
     constructor(@InjectModel('Property') private readonly propertyModel: Model<Property>,
         private readonly memberService: MemberService,
         private readonly viewService: ViewService,
+        private readonly likeService: LikeService,
     ) { }
 
     public async createProperty(input: PropertyInput): Promise<Property> {
@@ -85,20 +89,6 @@ export class PropertyService {
         return targetProperty;
     }
 
-    public async propertyStatsEditor(input: StatisticModifier): Promise<Property> {
-        const { _id, targetKey, modifier } = input;
-
-        return (await this.propertyModel
-            .findByIdAndUpdate(
-                _id,
-                // @ts-ignore
-                { $inc: { [targetKey]: modifier } },
-                {
-                    new: true,
-                },
-            )
-            .exec()) as unknown as Property;
-    }
 
     public async updateProperty(
         memberId: Types.ObjectId,
@@ -283,6 +273,30 @@ export class PropertyService {
         return result[0];
     }
 
+    public async likeTargetProperty(memberId: Types.ObjectId, likeRefId: Types.ObjectId): Promise<Property> {
+        const target = await this.propertyModel.findOne({ _id: likeRefId, propertyStatus: PropertyStatus.ACTIVE }).exec()
+        if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+        const input: LikeInput = {
+            memberId: memberId,
+            likeRefId: likeRefId,
+            likeGroup: LikeGroup.PROPERTY
+        }
+
+
+        const modifier: number = await this.likeService.toggleLike(input)
+
+        const result = await this.propertyStatsEditor({
+            _id: likeRefId,
+            targetKey: "propertyLikes",
+            modifier: modifier
+        })
+
+        if (!result) throw new InternalServerErrorException(Message.SOMETHING_WENT_WRONG)
+        return result
+
+    }
+
     // ADMIN
     public async getAllPropertiesByAdmin(input: AllPropertiesInquiry): Promise<Properties> {
         const { propertyStatus, propertyLocationList } = input.search;
@@ -356,5 +370,21 @@ export class PropertyService {
 
         return result;
     }
+
+    public async propertyStatsEditor(input: StatisticModifier): Promise<Property> {
+        const { _id, targetKey, modifier } = input;
+
+        return (await this.propertyModel
+            .findByIdAndUpdate(
+                _id,
+                // @ts-ignore
+                { $inc: { [targetKey]: modifier } },
+                {
+                    new: true,
+                },
+            )
+            .exec()) as unknown as Property;
+    }
+
 
 }
