@@ -12,6 +12,9 @@ import { ViewService } from '../view/view.service';
 import { ViewGroup } from '../../libs/enums/view.enum';
 import { ViewInput } from '../../libs/dto/view/view.input';
 import { shapeIntoMongoObjectId } from '../../libs/config';
+import { LikeService } from '../like/like.service';
+import { LikeInput } from '../../libs/dto/like/like.input';
+import { LikeGroup } from '../../libs/enums/like.enum';
 
 @Injectable()
 export class MemberService {
@@ -19,7 +22,8 @@ export class MemberService {
     constructor(
         @InjectModel('Member') private readonly memberModel: Model<Member>,
         private readonly authService: AuthService,
-        private readonly viewService: ViewService
+        private readonly viewService: ViewService,
+        private readonly likeService: LikeService,
     ) { }
 
     public async signup(input: MemberInput): Promise<Member> {
@@ -131,6 +135,31 @@ export class MemberService {
         if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
         return result[0];
     }
+
+    public async likeTargetMember(memberId: ObjectId, likeRefId: Types.ObjectId): Promise<Member> {
+        const target = await this.memberModel.findOne({ _id: likeRefId, memberStatus: MemberStatus.ACTIVE }).exec()
+        if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+        const input: LikeInput = {
+            memberId: shapeIntoMongoObjectId(memberId),
+            likeRefId: likeRefId,
+            likeGroup: LikeGroup.MEMBER
+        }
+
+
+        const modifier: number = await this.likeService.toggleLike(input)
+
+        const result = await this.memberStatusEditor({
+            _id: likeRefId,
+            targetKey: "memberLikes",
+            modifier: modifier
+        })
+
+        if (!result) throw new InternalServerErrorException(Message.SOMETHING_WENT_WRONG)
+        return result
+
+    }
+
 
 
     public async getAllMembersByAdmin(input: MembersInquiry): Promise<Members> {

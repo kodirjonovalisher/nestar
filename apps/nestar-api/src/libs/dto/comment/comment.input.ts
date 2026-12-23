@@ -18,7 +18,7 @@ export class CommentInput {
 
 	@IsNotEmpty()
 	@Field(() => String)
-	commentRefId: ObjectId;
+	commentRefId: Types.ObjectId;
 
 	memberId?: Types.ObjectId;
 }
