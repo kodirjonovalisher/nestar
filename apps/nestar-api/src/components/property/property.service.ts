@@ -30,7 +30,7 @@ export class PropertyService {
         try {
             const result = await this.propertyModel.create(input);
             // increase memberProperties
-            await this.memberService.memberStatusEditor({
+            await this.memberService.memberStatsEditor({
                 // @ts-ignore
                 _id: result.memberId,
                 targetKey: 'memberProperties',
@@ -121,7 +121,7 @@ export class PropertyService {
 
         if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
         if (soldAt || deletedAt) {
-            await this.memberService.memberStatusEditor({
+            await this.memberService.memberStatsEditor({
                 _id: memberId,
                 targetKey: 'memberProperties',
                 modifier: -1,
@@ -353,7 +353,7 @@ export class PropertyService {
         if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
 
         if (soldAt || deletedAt) {
-            await this.memberService.memberStatusEditor({
+            await this.memberService.memberStatsEditor({
                 // @ts-ignore
                 _id: result.memberId,
                 targetKey: 'memberProperties',

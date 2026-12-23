@@ -59,7 +59,7 @@ export class CommentService {
                 break;
 
             case CommentGroup.MEMBER:
-                await this.memberService.memberStatusEditor({
+                await this.memberService.memberStatsEditor({
                     _id: input.commentRefId,
                     targetKey: 'memberComments',
                     modifier: 1,

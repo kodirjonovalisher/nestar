@@ -159,7 +159,7 @@ export class MemberService {
 
         const modifier: number = await this.likeService.toggleLike(input)
 
-        const result = await this.memberStatusEditor({
+        const result = await this.memberStatsEditor({
             _id: likeRefId,
             targetKey: "memberLikes",
             modifier: modifier
@@ -169,8 +169,6 @@ export class MemberService {
         return result
 
     }
-
-
 
     public async getAllMembersByAdmin(input: MembersInquiry): Promise<Members> {
         const { memberStatus, memberType, text } = input.search;
@@ -230,7 +228,7 @@ export class MemberService {
         return result;
     }
 
-    public async memberStatusEditor(input: StatisticModifier): Promise<Member> {
+    public async memberStatsEditor(input: StatisticModifier): Promise<Member> {
         console.log('executed');
         const { _id, targetKey, modifier } = input;
         const result = await this.memberModel

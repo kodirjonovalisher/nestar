@@ -34,7 +34,7 @@ export class BoardArticleService {
         input.memberId = memberId;
         try {
             const result = await this.boardArticleModel.create(input);
-            await this.memberService.memberStatusEditor({
+            await this.memberService.memberStatsEditor({
                 //@ts-ignore
                 _id: memberId,
                 targetKey: 'memberArticles',
@@ -126,7 +126,7 @@ export class BoardArticleService {
         if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
 
         if (articleStatus === BoardArticleStatus.DELETE) {
-            await this.memberService.memberStatusEditor({
+            await this.memberService.memberStatsEditor({
                 _id: memberId,
                 targetKey: 'memberArticles',
                 modifier: -1,
@@ -255,7 +255,7 @@ export class BoardArticleService {
         if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
 
         if (articleStatus === BoardArticleStatus.DELETE) {
-            await this.memberService.memberStatusEditor({
+            await this.memberService.memberStatsEditor({
                 _id: shapeIntoMongoObjectId(result.memberId),
                 targetKey: 'memberArticles',
                 modifier: -1,
