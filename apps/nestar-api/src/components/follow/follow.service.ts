@@ -4,7 +4,7 @@ import { Model, Types } from 'mongoose';
 import { Follower, Followers, Following, Followings } from '../../libs/dto/follow/follow';
 import { MemberService } from '../member/member.service';
 import { Direction, Message } from '../../libs/enums/common.enum';
-import { lookupAuthMemberLiked, lookupFollowerData, lookupFollowingData } from '../../libs/config';
+import { lookupAuthMemberFollowed, lookupAuthMemberLiked, lookupFollowerData, lookupFollowingData } from '../../libs/config';
 import { FollowInquiry } from '../../libs/dto/follow/follow.input';
 import { T } from '../../libs/types/common';
 
@@ -79,6 +79,10 @@ export class FollowService {
                             // meLiked
                             lookupAuthMemberLiked(memberId, '$followingId'),
                             // meFollowed
+                            lookupAuthMemberFollowed({
+                                followerId: memberId,
+                                followingId: '$followingId'
+                            }),
                             lookupFollowingData,
                             { $unwind: '$followingData' },
                         ],
@@ -111,6 +115,10 @@ export class FollowService {
                             // meLiked
                             lookupAuthMemberLiked(memberId, '$followerId'),
                             // meFollowed
+                            lookupAuthMemberFollowed({
+                                followerId: memberId,
+                                followingId: '$followerId'
+                            }),
                             lookupFollowerData,
                             { $unwind: '$followerData' },
                         ],
