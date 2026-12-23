@@ -36,7 +36,6 @@ export class FollowResolver {
         return await this.followService.unsubscribe(memberId, followingId);
     }
 
-
     @UseGuards(WithoutGuard)
     @Query((returns) => Followings)
     public async getMemberFollowings(
