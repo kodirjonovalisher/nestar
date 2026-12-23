@@ -15,12 +15,14 @@ import { shapeIntoMongoObjectId } from '../../libs/config';
 import { LikeService } from '../like/like.service';
 import { LikeInput } from '../../libs/dto/like/like.input';
 import { LikeGroup } from '../../libs/enums/like.enum';
+import { Follower, Following, MeFollowed } from '../../libs/dto/follow/follow';
 
 @Injectable()
 export class MemberService {
 
     constructor(
         @InjectModel('Member') private readonly memberModel: Model<Member>,
+        @InjectModel("Follow") private readonly followModel: Model<Follower | Following>,
         private readonly authService: AuthService,
         private readonly viewService: ViewService,
         private readonly likeService: LikeService,
@@ -105,7 +107,9 @@ export class MemberService {
                 likeGroup: LikeGroup.MEMBER,
             };
             targetMember.meLiked = await this.likeService.checkLikeExistence(likeInput);
+
             //meFollowed
+            targetMember.meFollowed = await this.checkSubscription(shapeIntoMongoObjectId(memberId), targetId);
 
         }
         return targetMember;
@@ -237,4 +241,14 @@ export class MemberService {
         if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
         return result;
     }
+
+    private async checkSubscription(followerId: Types.ObjectId, followingId: Types.ObjectId): Promise<MeFollowed[]> {
+
+        const result = await this.followModel.findOne({
+            followerId: followerId, followingId: followingId
+        }).exec()
+
+        return result ? [{ followerId: followerId, followingId: followingId, myFollowing: true }] : []
+    }
+
 }
