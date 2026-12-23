@@ -11,6 +11,9 @@ import { StatisticModifier, T } from '../../libs/types/common';
 import { ViewGroup } from '../../libs/enums/view.enum';
 import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update';
 import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
+import { LikeService } from '../like/like.service';
+import { LikeInput } from '../../libs/dto/like/like.input';
+import { LikeGroup } from '../../libs/enums/like.enum';
 
 
 @Injectable()
@@ -21,6 +24,7 @@ export class BoardArticleService {
         private memberService: MemberService,
         // private authService: AuthService,
         private viewService: ViewService,
+        private likeService: LikeService
     ) { }
 
     public async createBoardArticle(
@@ -90,16 +94,6 @@ export class BoardArticleService {
         );
 
         return targetBoardArticle;
-    }
-
-    public async boardArticleStatsEditor(input: StatisticModifier): Promise<BoardArticle> {
-        const { _id, targetKey, modifier } = input;
-
-        return (await this.boardArticleModel
-            .findByIdAndUpdate(_id, { $inc: { [targetKey]: modifier } } as any, {
-                new: true,
-            })
-            .exec()) as unknown as BoardArticle;
     }
 
     public async updateBoardArticle(
@@ -183,6 +177,30 @@ export class BoardArticleService {
         return result[0];
     }
 
+    public async likeTargetBoardArticle(memberId: Types.ObjectId, likeRefId: Types.ObjectId): Promise<BoardArticle> {
+        const target = await this.boardArticleModel.findOne({ _id: likeRefId, articleStatus: BoardArticleStatus.ACTIVE }).exec()
+        if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+        const input: LikeInput = {
+            memberId: memberId,
+            likeRefId: likeRefId,
+            likeGroup: LikeGroup.ARTICLE
+        }
+
+
+        const modifier: number = await this.likeService.toggleLike(input)
+
+        const result = await this.boardArticleStatsEditor({
+            _id: likeRefId,
+            targetKey: "articleLikes",
+            modifier: modifier
+        })
+
+        if (!result) throw new InternalServerErrorException(Message.SOMETHING_WENT_WRONG)
+        return result
+
+    }
+
     // ADMIN
     public async getAllBoardArticlesByAdmin(
         input: AllBoardArticlesInquiry,
@@ -254,5 +272,13 @@ export class BoardArticleService {
 
         return result;
     }
+    public async boardArticleStatsEditor(input: StatisticModifier): Promise<BoardArticle> {
+        const { _id, targetKey, modifier } = input;
 
+        return (await this.boardArticleModel
+            .findByIdAndUpdate(_id, { $inc: { [targetKey]: modifier } } as any, {
+                new: true,
+            })
+            .exec()) as unknown as BoardArticle;
+    }
 }
