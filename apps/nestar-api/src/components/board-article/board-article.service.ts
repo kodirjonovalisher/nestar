@@ -86,6 +86,13 @@ export class BoardArticleService {
             }
 
             // meLiked
+            const likeInput: LikeInput = {
+                memberId: shapeIntoMongoObjectId(memberId),
+                likeRefId: articleId,
+                likeGroup: LikeGroup.ARTICLE,
+            };
+            targetBoardArticle.meLiked = await this.likeService.checkLikeExistence(likeInput);
+
         }
 
         targetBoardArticle.memberData = await this.memberService.getMember(
@@ -187,9 +194,7 @@ export class BoardArticleService {
             likeGroup: LikeGroup.ARTICLE
         }
 
-
         const modifier: number = await this.likeService.toggleLike(input)
-
         const result = await this.boardArticleStatsEditor({
             _id: likeRefId,
             targetKey: "articleLikes",
@@ -198,8 +203,8 @@ export class BoardArticleService {
 
         if (!result) throw new InternalServerErrorException(Message.SOMETHING_WENT_WRONG)
         return result
-
     }
+
 
     // ADMIN
     public async getAllBoardArticlesByAdmin(
